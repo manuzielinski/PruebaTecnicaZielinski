@@ -1,0 +1,48 @@
+<div class="container py-4">
+  <h3>Pacientes</h3>
+
+  <form (ngSubmit)="crear()" [formGroup]="form" class="row g-2 mb-3">
+    <div class="col-md-3">
+      <input class="form-control" placeholder="Nombre" formControlName="nombre">
+    </div>
+
+    <div class="col-md-3">
+      <input class="form-control" placeholder="DNI" formControlName="dni">
+    </div>
+
+    <div class="col-md-2">
+      <input type="number" class="form-control" placeholder="Edad" formControlName="edad" min="0" max="120">
+    </div>
+
+    <div class="col-md-4">
+      <input class="form-control" placeholder="Antecedentes" formControlName="antecedentes">
+    </div>
+
+    <div class="col-md-12 d-md-none"></div>
+
+    <div class="col-md-2 ms-auto">
+      <button type="submit" class="btn btn-primary w-100" [disabled]="form.invalid">
+        Agregar
+      </button>
+    </div>
+  </form>
+
+  <table class="table table-sm table-striped">
+    <thead>
+      <tr>
+        <th>DNI</th>
+        <th>Nombre</th>
+        <th>Edad</th>
+        <th>Antecedentes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let p of pacientes">
+        <td>{{ p.dni }}</td>
+        <td>{{ p.nombre }}</td>
+        <td>{{ p.edad }}</td>
+        <td>{{ p.antecedentes || '-' }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

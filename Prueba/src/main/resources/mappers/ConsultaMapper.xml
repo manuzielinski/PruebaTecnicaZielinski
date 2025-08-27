@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.manudev.medical.repository.ConsultaMapper">
+    <resultMap id="ConsultaRM" type="com.manudev.medical.model.Consulta">
+        <id column="ID" property="id"/>
+        <result column="CITA_ID" property="citaId"/>
+        <result column="DIAGNOSTICO" property="diagnostico"/>
+        <result column="TRATAMIENTO" property="tratamiento"/>
+        <result column="CREADO_EN" property="creadoEn" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="ID">
+        INSERT INTO consulta (cita_id, diagnostico, tratamiento)
+        VALUES (#{citaId}, #{diagnostico}, #{tratamiento})
+    </insert>
+
+    <select id="findByCitaId" resultMap="ConsultaRM">
+        SELECT * FROM consulta WHERE cita_id = #{citaId}
+    </select>
+
+    <select id="findIdByMedicoDniFechaHora" resultType="long">
+        SELECT c.id
+        FROM cita c
+        JOIN medico m ON m.id = c.medico_id
+        WHERE m.dni = #{medicoDni}
+        AND c.fecha = #{fecha}
+        AND c.hora  = #{hora}
+    </select>
+
+    <select id="findIdByClaves" resultType="long">
+        SELECT c.id
+        FROM cita c
+        JOIN medico   m ON m.id = c.medico_id
+        JOIN paciente p ON p.id = c.paciente_id
+        WHERE m.dni = #{medicoDni}
+        AND p.dni = #{pacienteDni}
+        AND c.fecha = #{fecha}
+        AND c.hora  = #{hora}
+    </select>
+
+    <select id="listarCitasParaConsulta" resultType="map">
+        SELECT
+        c.id                                        AS "id",
+        TO_CHAR(c.fecha,'YYYY-MM-DD')               AS "fecha",
+        c.hora                                      AS "hora",
+        m.nombre                                    AS "medico",
+        m.dni                                       AS "medicoDni",
+        p.nombre                                    AS "paciente",
+        p.dni                                       AS "pacienteDni"
+        FROM cita c
+        JOIN medico m   ON m.id = c.medico_id
+        JOIN paciente p ON p.id = c.paciente_id
+        WHERE 1=1
+        <if test="pacienteDni != null and pacienteDni != ''">
+            AND p.dni = #{pacienteDni}
+        </if>
+        <if test="medicoDni != null and medicoDni != ''">
+            AND m.dni = #{medicoDni}
+        </if>
+        <if test="desde != null">
+            AND c.fecha >= #{desde}
+        </if>
+        <if test="hasta != null">
+            AND c.fecha &lt;= #{hasta}
+        </if>
+        ORDER BY c.fecha DESC, c.hora DESC
+    </select>
+
+</mapper>

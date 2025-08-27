@@ -1,0 +1,82 @@
+<div class="container py-4">
+  <h3>Historial</h3>
+
+  <div class="row g-2 mb-3">
+    <div class="col-md-2">
+      <select class="form-select" [(ngModel)]="tipo">
+        <option value="paciente">Por Paciente</option>
+        <option value="medico">Por Médico</option>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <div class="btn-group w-100">
+        <input type="radio" class="btn-check" name="modo" id="modoDni" value="dni" [(ngModel)]="modo">
+        <label class="btn btn-outline-secondary" for="modoDni">Por DNI</label>
+
+        <input type="radio" class="btn-check" name="modo" id="modoNombre" value="nombre" [(ngModel)]="modo">
+        <label class="btn btn-outline-secondary" for="modoNombre">Por nombre</label>
+      </div>
+    </div>
+
+    <div class="col-md-3" *ngIf="modo==='dni'">
+      <input type="text"
+             class="form-control"
+             [(ngModel)]="dni"
+             placeholder="DNI (7–10 dígitos)"
+             inputmode="numeric"
+             pattern="\d{7,10}">
+    </div>
+
+    <div class="col-md-3" *ngIf="modo==='nombre'">
+      <input type="text" class="form-control" [(ngModel)]="query" placeholder="Nombre (fragmento)">
+    </div>
+
+    <div class="col-md-2">
+      <button class="btn btn-primary w-100" (click)="buscar()">Buscar</button>
+    </div>
+  </div>
+
+  <table class="table table-sm table-striped"
+         *ngIf="(tipo==='paciente' && filasPaciente.length) || (tipo==='medico' && filasMedico.length)">
+    <thead>
+      <tr>
+        <th>Cita</th><th>Fecha</th><th>Hora</th>
+        <th *ngIf="tipo==='paciente'">Médico</th>
+        <th *ngIf="tipo==='medico'">Paciente</th>
+        <th>Diagnóstico</th><th>Tratamiento</th><th>Creado</th>
+      </tr>
+    </thead>
+
+    <tbody *ngIf="tipo==='paciente'">
+      <tr *ngFor="let f of filasPaciente">
+        <td>{{f.citaId}}</td>
+        <td>{{f.fecha}}</td>
+        <td>{{f.hora}}</td>
+        <td>{{f.medico}} ({{f.especialidad}})</td>
+        <td>{{f.diagnostico || '-'}}</td>
+        <td>{{f.tratamiento || '-'}}</td>
+        <td>{{f.creadoEn || '-'}}</td>
+      </tr>
+    </tbody>
+
+    <tbody *ngIf="tipo==='medico'">
+      <tr *ngFor="let f of filasMedico">
+        <td>{{f.citaId}}</td>
+        <td>{{f.fecha}}</td>
+        <td>{{f.hora}}</td>
+        <td>{{f.paciente}}</td>
+        <td>{{f.diagnostico || '-'}}</td>
+        <td>{{f.tratamiento || '-'}}</td>
+        <td>{{f.creadoEn || '-'}}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="alert alert-info" *ngIf="tipo==='paciente' && !filasPaciente.length">
+    No hay resultados para {{ modo==='dni' ? ('DNI ' + dni) : ('el nombre "' + query + '"') }}.
+  </div>
+  <div class="alert alert-info" *ngIf="tipo==='medico' && !filasMedico.length">
+    No hay resultados para {{ modo==='dni' ? ('DNI ' + dni) : ('el nombre "' + query + '"') }}.
+  </div>
+</div>

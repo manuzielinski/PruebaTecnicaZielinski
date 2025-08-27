@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.manudev.medical.repository.CitaMapper">
+    <resultMap id="CitaRM" type="com.manudev.medical.model.Cita">
+        <id column="ID" property="id"/>
+        <result column="FECHA" property="fecha" jdbcType="DATE"/>
+        <result column="HORA" property="hora"/>
+        <result column="MEDICO_ID" property="medicoId"/>
+        <result column="PACIENTE_ID" property="pacienteId"/>
+        <result column="CODIGO" property="codigo"/> <!-- NUEVO -->
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="ID">
+        INSERT INTO cita (fecha, hora, medico_id, paciente_id, codigo)
+        VALUES (#{fecha}, #{hora}, #{medicoId}, #{pacienteId}, #{codigo})
+    </insert>
+
+    <select id="findById" resultMap="CitaRM">
+        SELECT * FROM cita WHERE id = #{id}
+    </select>
+
+    <select id="findIdByCodigo" resultType="long">
+        SELECT id FROM cita WHERE codigo = #{codigo}
+    </select>
+
+    <select id="historialPorPacienteDni" resultType="map">
+        SELECT
+        c.id                                  AS "citaId",
+        TO_CHAR(c.fecha,'YYYY-MM-DD')         AS "fecha",
+        c.hora                                AS "hora",
+        p.dni                                 AS "pacienteDni",
+        p.nombre                              AS "paciente",
+        m.dni                                 AS "medicoDni",
+        m.nombre                              AS "medico",
+        m.especialidad                        AS "especialidad",
+        co.diagnostico                        AS "diagnostico",
+        co.tratamiento                        AS "tratamiento",
+        TO_CHAR(co.creado_en,'YYYY-MM-DD"T"HH24:MI:SS') AS "creadoEn"
+        FROM paciente p
+        JOIN cita c      ON c.paciente_id = p.id
+        JOIN medico m    ON m.id = c.medico_id
+        LEFT JOIN consulta co ON co.cita_id = c.id
+        WHERE p.dni = #{dni}
+        ORDER BY c.fecha DESC, c.hora DESC
+    </select>
+
+    <select id="historialPorPacienteNombre" resultType="map">
+        SELECT
+        c.id                                  AS "citaId",
+        TO_CHAR(c.fecha,'YYYY-MM-DD')         AS "fecha",
+        c.hora                                AS "hora",
+        p.id                                  AS "pacienteId",
+        p.nombre                              AS "paciente",
+        m.id                                  AS "medicoId",
+        m.nombre                              AS "medico",
+        m.especialidad                        AS "especialidad",
+        co.diagnostico                        AS "diagnostico",
+        co.tratamiento                        AS "tratamiento",
+        TO_CHAR(co.creado_en,'YYYY-MM-DD"T"HH24:MI:SS') AS "creadoEn"
+        FROM paciente p
+        JOIN cita c      ON c.paciente_id = p.id
+        JOIN medico m    ON m.id = c.medico_id
+        LEFT JOIN consulta co ON co.cita_id = c.id
+        WHERE UPPER(p.nombre) LIKE '%' || UPPER(#{nombre}) || '%'
+        ORDER BY c.fecha DESC, c.hora DESC
+    </select>
+
+    <select id="historialPorMedicoDni" resultType="map">
+        SELECT
+        c.id                                  AS "citaId",
+        TO_CHAR(c.fecha,'YYYY-MM-DD')         AS "fecha",
+        c.hora                                AS "hora",
+        m.dni                                 AS "medicoDni",
+        m.nombre                              AS "medico",
+        p.dni                                 AS "pacienteDni",
+        p.nombre                              AS "paciente",
+        co.diagnostico                        AS "diagnostico",
+        co.tratamiento                        AS "tratamiento",
+        TO_CHAR(co.creado_en,'YYYY-MM-DD"T"HH24:MI:SS') AS "creadoEn"
+        FROM medico m
+        JOIN cita c      ON c.medico_id = m.id
+        JOIN paciente p  ON p.id = c.paciente_id
+        LEFT JOIN consulta co ON co.cita_id = c.id
+        WHERE m.dni = #{dni}
+        ORDER BY c.fecha DESC, c.hora DESC
+    </select>
+
+    <select id="historialPorMedicoNombre" resultType="map">
+        SELECT
+        c.id                                  AS "citaId",
+        TO_CHAR(c.fecha,'YYYY-MM-DD')         AS "fecha",
+        c.hora                                AS "hora",
+        m.id                                  AS "medicoId",
+        m.nombre                              AS "medico",
+        p.id                                  AS "pacienteId",
+        p.nombre                              AS "paciente",
+        co.diagnostico                        AS "diagnostico",
+        co.tratamiento                        AS "tratamiento",
+        TO_CHAR(co.creado_en,'YYYY-MM-DD"T"HH24:MI:SS') AS "creadoEn"
+        FROM medico m
+        JOIN cita c      ON c.medico_id = m.id
+        JOIN paciente p  ON p.id = c.paciente_id
+        LEFT JOIN consulta co ON co.cita_id = c.id
+        WHERE UPPER(m.nombre) LIKE '%' || UPPER(#{nombre}) || '%'
+        ORDER BY c.fecha DESC, c.hora DESC
+    </select>
+
+</mapper>

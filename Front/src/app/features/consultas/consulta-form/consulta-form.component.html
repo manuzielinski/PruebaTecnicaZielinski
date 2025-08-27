@@ -1,0 +1,26 @@
+<div class="container py-4">
+  <h3>Registrar Consulta</h3>
+
+  <form (ngSubmit)="guardar()" [formGroup]="form" class="row g-2">
+    <div class="col-md-3">
+      <input class="form-control text-uppercase"
+             placeholder="Código de Cita"
+             formControlName="citaCodigo">
+    </div>
+    <div class="col-md-4">
+      <input class="form-control" placeholder="Diagnóstico" formControlName="diagnostico">
+    </div>
+    <div class="col-md-4">
+      <input class="form-control" placeholder="Tratamiento" formControlName="tratamiento">
+    </div>
+    <div class="col-md-1">
+      <button type="submit" class="btn btn-primary w-100" [disabled]="form.invalid">Guardar</button>
+    </div>
+  </form>
+
+  <div *ngIf="msg" class="mt-3 alert"
+       [class.alert-success]="msg.startsWith('Consulta')"
+       [class.alert-danger]="!msg.startsWith('Consulta')">
+    {{ msg }}
+  </div>
+</div>

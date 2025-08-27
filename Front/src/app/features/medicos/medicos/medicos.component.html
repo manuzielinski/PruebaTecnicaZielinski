@@ -1,0 +1,39 @@
+<div class="container py-4">
+  <h3>Médicos</h3>
+
+  <form (ngSubmit)="crear()" [formGroup]="form" class="row g-2 mb-3">
+  <div class="col-md-4">
+    <input class="form-control" placeholder="Nombre" formControlName="nombre">
+  </div>
+  <div class="col-md-4">
+    <input class="form-control" placeholder="Especialidad" formControlName="especialidad">
+  </div>
+  <div class="col-md-2">
+    <input class="form-control" placeholder="DNI" formControlName="dni">
+  </div>
+  <div class="col-md-2">
+    <button type="submit" class="btn btn-primary w-100" [disabled]="form.invalid">
+      Agregar
+    </button>
+  </div>
+</form>
+
+
+  <div *ngIf="loading">Cargando...</div>
+  <table class="table table-sm table-striped" *ngIf="!loading">
+    <thead>
+      <tr>
+        <th>DNI</th>
+        <th>Nombre</th>
+        <th>Especialidad</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let m of medicos">
+        <td>{{ m.dni }}</td>
+        <td>{{ m.nombre }}</td>
+        <td>{{ m.especialidad }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

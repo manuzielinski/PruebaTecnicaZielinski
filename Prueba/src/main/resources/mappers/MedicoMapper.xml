@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.manudev.medical.repository.MedicoMapper">
+
+    <resultMap id="MedicoRM" type="com.manudev.medical.model.Medico">
+        <id column="ID" property="id"/>
+        <result column="NOMBRE" property="nombre"/>
+        <result column="ESPECIALIDAD" property="especialidad"/>
+        <result column="DNI" property="dni"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="ID">
+        INSERT INTO medico (nombre, especialidad, dni)
+        VALUES (#{nombre}, #{especialidad}, #{dni})
+    </insert>
+
+    <select id="findAll" resultMap="MedicoRM">
+        SELECT * FROM medico ORDER BY id DESC
+    </select>
+
+    <select id="findIdByDni" resultType="long">
+        SELECT id FROM medico WHERE dni = #{dni}
+    </select>
+
+    <select id="findByDni" resultMap="MedicoRM">
+        SELECT * FROM medico WHERE dni = #{dni}
+    </select>
+
+</mapper>
